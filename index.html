@@ -1,0 +1,181 @@
+<script>
+    // --- Timetable & Days Logic ---
+    const subjects = {
+        1: "SST",
+        2: "Kannada",
+        3: "Science",
+        4: "English",
+        5: "Math",
+        6: "AI",
+        0: "Sunday Wheel Selection"
+    };
+
+    const currentDay = new Date().getDay();
+    const activeLi = document.getElementById(`day-${currentDay}`);
+
+    if (activeLi) {
+        activeLi.classList.add("active-day");
+    }
+
+    const suggestionEl = document.getElementById("ai-suggestion");
+
+    if (currentDay === 0) {
+        suggestionEl.innerText =
+            "It's Sunday! Use the spinner wheel below to let fate choose your subject for today's session.";
+    } else {
+        suggestionEl.innerText =
+            `Today is all about ${subjects[currentDay]}. Ready up your textbooks and notes. Let's clock in a high-focus session!`;
+    }
+
+    // --- Pomodoro Timer Logic ---
+    let timer;
+    let timeLeft = 25 * 60;
+    let isRunning = false;
+
+    const timerDisplay = document.getElementById("timer-display");
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+
+        timerDisplay.innerText =
+            `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+        if (isRunning) return;
+
+        isRunning = true;
+
+        timer = setInterval(() => {
+            if (timeLeft > 0) {
+                timeLeft--;
+                updateTimerDisplay();
+            } else {
+                clearInterval(timer);
+                isRunning = false;
+                alert("Time's up! Take a quick break.");
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timer);
+        isRunning = false;
+    }
+
+    function resetTimer() {
+        clearInterval(timer);
+        isRunning = false;
+        timeLeft = 25 * 60;
+        updateTimerDisplay();
+    }
+
+    // --- Sunday Wheel Logic ---
+    const wheelSubjects = [
+        "SST",
+        "Kannada",
+        "Science",
+        "English",
+        "Math",
+        "AI"
+    ];
+
+    let wheelDegree = 0;
+
+    function spinWheel() {
+        const wheel = document.getElementById("wheel");
+        const resultDisplay = document.getElementById("spin-result");
+
+        resultDisplay.innerText = "Spinning...";
+
+        const extraDegrees = Math.floor(Math.random() * 360);
+
+        wheelDegree += 1440 + extraDegrees;
+
+        wheel.style.transform =
+            `rotate(${wheelDegree}deg)`;
+
+        setTimeout(() => {
+            const normalizedDeg =
+                (360 - (wheelDegree % 360)) % 360;
+
+            const index =
+                Math.floor(normalizedDeg / 60);
+
+            const chosenSubject =
+                wheelSubjects[index];
+
+            resultDisplay.innerText =
+                `Pick: ${chosenSubject}`;
+
+            if (new Date().getDay() === 0) {
+                suggestionEl.innerText =
+                    `The wheel has spoken! Go ahead and dive deep into ${chosenSubject} today.`;
+            }
+        }, 4000);
+    }
+
+    // --- Body Metrics Logger Logic ---
+    function loadMetrics() {
+        const logs =
+            JSON.parse(localStorage.getItem("healthLogs")) || [];
+
+        const tbody =
+            document.getElementById("log-entries");
+
+        tbody.innerHTML = "";
+
+        logs.slice(-5).reverse().forEach(log => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${log.date}</td>
+                <td>${log.weight} kg</td>
+                <td>${log.waist} cm</td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    function logMetrics(event) {
+        event.preventDefault();
+
+        const weight =
+            document.getElementById("weight").value;
+
+        const waist =
+            document.getElementById("waist").value;
+
+        const date =
+            new Date().toLocaleDateString("en-IN", {
+                month: "short",
+                day: "numeric"
+            });
+
+        const logs =
+            JSON.parse(localStorage.getItem("healthLogs")) || [];
+
+        logs.push({
+            date,
+            weight,
+            waist
+        });
+
+        localStorage.setItem(
+            "healthLogs",
+            JSON.stringify(logs)
+        );
+
+        document
+            .getElementById("metrics-form")
+            .reset();
+
+        loadMetrics();
+    }
+
+    // Initialize
+    updateTimerDisplay();
+    loadMetrics();
+</script>
